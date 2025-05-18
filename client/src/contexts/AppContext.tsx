@@ -355,9 +355,25 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setIsLevelUpModalOpen(false);
   };
 
-  // Toggle theme
+  // Toggle theme with enhanced functionality
   const toggleTheme = () => {
-    setTheme(theme === 'dark' ? 'light' : 'dark');
+    const newTheme = theme === 'dark' ? 'light' : 'dark';
+    setTheme(newTheme);
+    
+    // Apply theme class to html element
+    if (newTheme === 'light') {
+      document.documentElement.classList.add('light');
+      document.documentElement.classList.remove('dark');
+    } else {
+      document.documentElement.classList.add('dark');
+      document.documentElement.classList.remove('light');
+    }
+    
+    // Add transition animation
+    document.body.style.transition = 'var(--theme-transition)';
+    
+    // Console log for debugging
+    console.log(`Theme switched to: ${newTheme}`);
   };
 
   const contextValue: AppContextType = {
