@@ -277,10 +277,15 @@ export function getRankDisplayInfo(rankSystem: RankSystemType, rank: string) {
     ],
   };
   
+  // Make sure tier is valid and exists in the RANK_SYSTEMS
+  const validTier = Math.min(tier, RANK_SYSTEMS[rankSystem].length - 1);
+  const tierInfo = RANK_SYSTEMS[rankSystem][validTier];
+  const maxLevels = tierInfo?.levels || 1; // Fallback to 1 if levels is undefined
+  
   return {
-    color: rankColors[rankSystem][tier],
-    description: rankDescriptions[rankSystem][tier],
-    progress: level / RANK_SYSTEMS[rankSystem][tier].levels,
+    color: rankColors[rankSystem][validTier],
+    description: rankDescriptions[rankSystem][validTier],
+    progress: level / maxLevels,
   };
 }
 
