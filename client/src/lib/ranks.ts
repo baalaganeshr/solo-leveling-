@@ -5,20 +5,30 @@ const XP_INCREASE_FACTOR = 1.25;
 
 // Base XP required for the first rank in each system
 const BASE_XP = {
-  type_a: 1000, // E-Rank → D → C → B → A → S
+  type_a: 500, // Solo Leveling Hunter Ranks
   type_b: 1000, // Bronze → Silver → Gold → Diamond → Master
   type_c: 800,  // Level 1 → Level 2 → ...
 };
 
+// Solo Leveling Hunter Ranks with proper descriptions
+// E-Rank: Barely awakened, survival/compliance
+// D-Rank: Consistency, can clear low-level tasks
+// C-Rank: Capable, competent hunter
+// B-Rank: Elite, reliable under pressure  
+// A-Rank: Expert, high leverage output
+// S-Rank: Rare, compounding dominance
+// National Level: Transcendent (special unlockable)
+
 // Rank definitions for each system
 const RANK_SYSTEMS = {
   type_a: [
-    { prefix: 'E', levels: 5 },
-    { prefix: 'D', levels: 5 },
-    { prefix: 'C', levels: 5 },
-    { prefix: 'B', levels: 5 },
-    { prefix: 'A', levels: 5 },
-    { prefix: 'S', levels: 5 },
+    { prefix: 'E', levels: 5 },   // E1-E5: Survival, barely awakened
+    { prefix: 'D', levels: 5 },   // D1-D5: Consistency
+    { prefix: 'C', levels: 5 },   // C1-C5: Capability
+    { prefix: 'B', levels: 5 },   // B1-B5: Reliability under pressure
+    { prefix: 'A', levels: 5 },   // A1-A5: High leverage output
+    { prefix: 'S', levels: 5 },   // S1-S5: Rare dominance
+    { prefix: 'National', levels: 1 }, // National Level Hunter (transcendent)
   ],
   type_b: [
     { prefix: 'Bronze', levels: 4 },
@@ -38,13 +48,20 @@ function parseRank(rankSystem: RankSystemType, rank: string): { tier: number; le
   if (rankSystem === 'type_a' || rankSystem === 'type_b') {
     // Handle tier-based systems (E1, Bronze I, etc.)
     const tierMap = {
-      type_a: { 'E': 0, 'D': 1, 'C': 2, 'B': 3, 'A': 4, 'S': 5 },
+      type_a: { 'E': 0, 'D': 1, 'C': 2, 'B': 3, 'A': 4, 'S': 5, 'National': 6 },
       type_b: { 'Bronze': 0, 'Silver': 1, 'Gold': 2, 'Diamond': 3, 'Master': 4 },
     };
     
     if (rankSystem === 'type_a') {
+      // Handle National Level Hunter special case
+      if (rank.startsWith('National')) {
+        return { tier: 6, level: 0 };
+      }
+      // Parse "E-Rank 1" format or legacy "E1" format
       const tier = rank.charAt(0);
-      const level = parseInt(rank.substring(1));
+      // Extract level number from end of string
+      const levelMatch = rank.match(/(\d+)$/);
+      const level = levelMatch ? parseInt(levelMatch[1]) : 1;
       return { tier: tierMap.type_a[tier as keyof typeof tierMap.type_a], level: level - 1 };
     } else {
       // For type_b
@@ -80,8 +97,12 @@ function parseRank(rankSystem: RankSystemType, rank: string): { tier: number; le
 // Format rank from numeric values
 function formatRank(rankSystem: RankSystemType, tier: number, level: number): string {
   if (rankSystem === 'type_a') {
-    const prefixes = ['E', 'D', 'C', 'B', 'A', 'S'];
-    return `${prefixes[tier]}${level + 1}`;
+    const prefixes = ['E', 'D', 'C', 'B', 'A', 'S', 'National'];
+    // National Level Hunter doesn't have sub-levels
+    if (prefixes[tier] === 'National') {
+      return 'National Level Hunter';
+    }
+    return `${prefixes[tier]}-Rank ${level + 1}`;
   } else if (rankSystem === 'type_b') {
     const prefixes = ['Bronze', 'Silver', 'Gold', 'Diamond', 'Master'];
     const romanNumerals = ['I', 'II', 'III', 'IV'];
@@ -204,7 +225,7 @@ export function getRankDetails(rankSystem: RankSystemType, currentXp: number = 0
   let currentRank = '';
   
   if (rankSystem === 'type_a') {
-    currentRank = 'E1';
+    currentRank = 'E-Rank 1';
   } else if (rankSystem === 'type_b') {
     currentRank = 'Bronze I';
   } else {
@@ -237,12 +258,13 @@ export function getRankDisplayInfo(rankSystem: RankSystemType, rank: string) {
   // Map ranks to badge colors and descriptions
   const rankColors = {
     type_a: [
-      'gray-500', // E
-      'green-500', // D
-      'blue-500', // C
-      'purple-500', // B
-      'yellow-500', // A
-      'red-500', // S
+      'gray-400',    // E-Rank: Gray (weakest)
+      'green-500',   // D-Rank: Green
+      'blue-500',    // C-Rank: Blue
+      'purple-500',  // B-Rank: Purple
+      'orange-500',  // A-Rank: Orange/Gold
+      'red-600',     // S-Rank: Red (elite)
+      'yellow-400',  // National Level: Golden (transcendent)
     ],
     type_b: [
       'yellow-700', // Bronze
@@ -258,12 +280,13 @@ export function getRankDisplayInfo(rankSystem: RankSystemType, rank: string) {
   
   const rankDescriptions = {
     type_a: [
-      'Beginner', // E
-      'Novice', // D
-      'Intermediate', // C
-      'Advanced', // B
-      'Expert', // A
-      'Master', // S
+      'Barely Awakened',      // E-Rank: Survival/compliance
+      'Consistent Hunter',    // D-Rank: Consistency
+      'Capable Hunter',       // C-Rank: Capability
+      'Elite Hunter',         // B-Rank: Reliability under pressure
+      'Expert Hunter',        // A-Rank: High leverage output
+      'Monster Among Humans', // S-Rank: Rare dominance
+      'Transcendent',         // National Level: Beyond the system
     ],
     type_b: [
       'Beginner', // Bronze
@@ -306,13 +329,13 @@ export function getAllRanks(rankSystem: RankSystemType) {
 // Get rank system information
 export function getRankSystemInfo(rankSystem: RankSystemType) {
   const systemNames = {
-    type_a: 'Hunter Ranks',
+    type_a: 'Solo Leveling Hunter Ranks',
     type_b: 'League System',
     type_c: 'Level System',
   };
   
   const systemDescriptions = {
-    type_a: 'Progress from E-Rank to S-Rank with 5 levels each',
+    type_a: 'E-Rank → D-Rank → C-Rank → B-Rank → A-Rank → S-Rank → National Level Hunter',
     type_b: 'Climb from Bronze to Master with 4 tiers each (except Master)',
     type_c: 'Simple level-based progression from Level 1 to 30',
   };

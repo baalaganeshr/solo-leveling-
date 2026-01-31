@@ -41,9 +41,9 @@ const RankSettings: React.FC = () => {
   const rankSystems = [
     {
       id: 'type_a' as RankSystemType,
-      name: 'Hunter Ranks',
-      description: 'Progress from E-Rank to S-Rank with 5 levels each',
-      example: 'E1 → D1 → C1 → B1 → A1 → S1',
+      name: 'Solo Leveling Hunter Ranks',
+      description: 'Authentic Solo Leveling progression: E → D → C → B → A → S → National Level',
+      example: 'E-Rank → D-Rank → C-Rank → B-Rank → A-Rank → S-Rank → National Level Hunter',
       color: 'from-blue-600 to-purple-600',
     },
     {

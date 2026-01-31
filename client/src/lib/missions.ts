@@ -248,7 +248,6 @@ export function generateMissions(mentors: Mentor[]): Task[] {
       
       tasks.push({
         id: uuidv4(),
-        mentorId: mentor.id,
         title: template.title,
         description: template.description,
         xpReward: template.xp,

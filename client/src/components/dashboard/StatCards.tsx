@@ -1,8 +1,9 @@
 import React from 'react';
 import { format } from 'date-fns';
+import { motion } from 'framer-motion';
 import { useAppContext } from '@/contexts/AppContext';
 import GlassCard from '@/components/common/GlassCard';
-import { CheckCircle2, Award, TrendingUp } from 'lucide-react';
+import { CheckCircle2, Award, TrendingUp, Zap, Target, Trophy } from 'lucide-react';
 
 const StatCards: React.FC = () => {
   const { tasks, completedTasks, progressData, user } = useAppContext();
@@ -20,66 +21,89 @@ const StatCards: React.FC = () => {
   
   const stats = [
     {
-      title: 'Active Tasks',
+      title: 'Active Missions',
       value: tasks.length,
-      icon: <CheckCircle2 className="h-6 w-6 text-primary" />,
+      icon: Target,
+      iconColor: 'text-blue-400',
+      bgColor: 'from-blue-500/20 to-blue-600/5',
+      borderColor: 'border-blue-500/30',
       change: '+' + tasksCompletedToday + ' completed today',
       trend: 'up',
     },
     {
-      title: 'XP Gained',
+      title: 'Total XP',
       value: user?.currentXp || 0,
-      icon: <Award className="h-6 w-6 text-secondary" />,
+      icon: Zap,
+      iconColor: 'text-purple-400',
+      bgColor: 'from-purple-500/20 to-purple-600/5',
+      borderColor: 'border-purple-500/30',
       change: '+' + xpGainedToday + ' XP today',
       trend: 'up',
     },
     {
-      title: 'Completed Tasks',
+      title: 'Missions Cleared',
       value: completedTasks.length,
-      icon: <TrendingUp className="h-6 w-6 text-emerald-400" />,
-      change: remainingXp + ' XP to next level',
+      icon: Trophy,
+      iconColor: 'text-emerald-400',
+      bgColor: 'from-emerald-500/20 to-emerald-600/5',
+      borderColor: 'border-emerald-500/30',
+      change: remainingXp + ' XP to rank up',
       trend: 'neutral',
     }
   ];
   
   return (
     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-      {stats.map((stat, index) => (
-        <GlassCard key={index} className="p-4" animate>
-          <div className="flex items-start justify-between">
-            <div>
-              <p className="text-muted-foreground text-sm font-medium">{stat.title}</p>
-              <h3 className="text-2xl font-bold text-foreground mt-1">{stat.value.toLocaleString()}</h3>
-            </div>
-            <div className="bg-primary/10 p-2 rounded-lg">
-              {stat.icon}
-            </div>
-          </div>
-          <div className="mt-2 flex items-center text-xs">
-            <span className={`flex items-center ${
-              stat.trend === 'up' 
-                ? 'text-green-400' 
-                : stat.trend === 'down' 
-                  ? 'text-red-400' 
-                  : 'text-muted-foreground'
-            }`}>
-              {stat.trend === 'up' && (
-                <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline>
-                  <polyline points="16 7 22 7 22 13"></polyline>
-                </svg>
-              )}
-              {stat.trend === 'down' && (
-                <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <polyline points="22 17 13.5 8.5 8.5 13.5 2 7"></polyline>
-                  <polyline points="16 17 22 17 22 11"></polyline>
-                </svg>
-              )}
-              {stat.change}
-            </span>
-          </div>
-        </GlassCard>
-      ))}
+      {stats.map((stat, index) => {
+        const Icon = stat.icon;
+        return (
+          <motion.div
+            key={index}
+            initial={{ opacity: 0, y: 20, scale: 0.95 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ duration: 0.4, delay: index * 0.1 }}
+          >
+            <GlassCard 
+              className={`p-5 bg-gradient-to-br ${stat.bgColor} border ${stat.borderColor} relative overflow-hidden group`}
+              hover={true}
+            >
+              {/* Background decoration */}
+              <div className="absolute -right-4 -top-4 w-24 h-24 rounded-full bg-gradient-to-br from-white/5 to-transparent blur-2xl group-hover:scale-150 transition-transform duration-500" />
+              
+              <div className="flex items-start justify-between relative">
+                <div className="space-y-1">
+                  <p className="text-muted-foreground text-sm font-medium tracking-wide uppercase">{stat.title}</p>
+                  <motion.h3 
+                    className="text-3xl font-bold text-foreground"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ delay: 0.3 + index * 0.1 }}
+                  >
+                    {stat.value.toLocaleString()}
+                  </motion.h3>
+                </div>
+                <div className={`p-3 rounded-xl bg-background/50 backdrop-blur-sm shadow-lg group-hover:scale-110 transition-transform duration-300`}>
+                  <Icon className={`h-6 w-6 ${stat.iconColor}`} />
+                </div>
+              </div>
+              <div className="mt-4 flex items-center text-sm">
+                <span className={`flex items-center font-medium ${
+                  stat.trend === 'up' 
+                    ? 'text-green-400' 
+                    : stat.trend === 'down' 
+                      ? 'text-red-400' 
+                      : 'text-muted-foreground'
+                }`}>
+                  {stat.trend === 'up' && (
+                    <TrendingUp className="h-4 w-4 mr-1.5" />
+                  )}
+                  {stat.change}
+                </span>
+              </div>
+            </GlassCard>
+          </motion.div>
+        );
+      })}
     </div>
   );
 };

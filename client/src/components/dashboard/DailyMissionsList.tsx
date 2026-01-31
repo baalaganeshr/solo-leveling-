@@ -5,7 +5,7 @@ import { MoreHorizontal, RefreshCw } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 const DailyMissionsList: React.FC = () => {
-  const { tasks, mentors, completeTask, resetTasks } = useAppContext();
+  const { tasks, completeTask, resetTasks } = useAppContext();
   
   // Function to get category color
   const getCategoryColor = (category?: string) => {
@@ -43,14 +43,6 @@ const DailyMissionsList: React.FC = () => {
       default:
         return 'bg-primary/20 text-primary';
     }
-  };
-  
-  // Find mentor name by id
-  const getMentorName = (mentorId?: string) => {
-    if (!mentorId) return null;
-    
-    const mentor = mentors.find(m => m.id === mentorId);
-    return mentor ? mentor.name : null;
   };
   
   const handleTaskComplete = (id: string) => {
@@ -102,11 +94,6 @@ const DailyMissionsList: React.FC = () => {
                         <span className="text-xs text-muted-foreground mr-2">
                           {task.estimatedTime || 'Flexible time'}
                         </span>
-                        {task.mentorId && (
-                          <span className="text-xs text-primary">
-                            From: {getMentorName(task.mentorId)}
-                          </span>
-                        )}
                       </div>
                     </div>
                     <div className="ml-4 flex flex-col items-end">

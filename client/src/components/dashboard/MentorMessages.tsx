@@ -5,7 +5,7 @@ import GlassCard from '@/components/common/GlassCard';
 import { MoreHorizontal } from 'lucide-react';
 
 const MentorMessages: React.FC = () => {
-  const { mentorMessages, mentors } = useAppContext();
+  const { mentorMessages } = useAppContext();
   const [isExpanded, setIsExpanded] = useState(false);
   
   // Limit to the 2 most recent messages if not expanded

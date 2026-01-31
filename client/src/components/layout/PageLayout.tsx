@@ -22,16 +22,16 @@ const PageLayout: React.FC<PageLayoutProps> = ({
   };
   
   return (
-    <div className="flex h-screen overflow-hidden">
+    <div className="flex h-screen bg-transparent">
       {/* Sidebar - desktop view always, mobile view when toggled */}
-      <div className={`${mobileMenuOpen ? 'block' : 'hidden'} md:block fixed md:relative z-20 md:z-auto w-64 h-full`}>
+      <div className={`${mobileMenuOpen ? 'block' : 'hidden'} md:block fixed md:relative z-20 md:z-auto w-72 h-full flex-shrink-0`}>
         <Sidebar />
       </div>
       
       {/* Mobile overlay */}
       {mobileMenuOpen && (
         <div 
-          className="md:hidden fixed inset-0 bg-black bg-opacity-50 z-10"
+          className="md:hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-10"
           onClick={toggleMobileMenu}
         />
       )}
@@ -40,26 +40,26 @@ const PageLayout: React.FC<PageLayoutProps> = ({
         <TopBar onMobileMenuToggle={toggleMobileMenu} />
         
         {/* Main Content */}
-        <main className="flex-1 overflow-y-auto p-4 md:p-6 bg-background">
+        <main className="flex-1 overflow-y-auto overflow-x-hidden p-4 md:p-8 bg-transparent scroll-smooth">
           {/* Page Header */}
           {(title || subtitle) && (
-            <div className="flex flex-col mb-6">
+            <div className="flex flex-col mb-8">
               {title && (
                 <motion.h1 
-                  className="text-2xl font-bold text-foreground"
+                  className="text-3xl md:text-4xl font-bold gradient-text"
                   initial={{ opacity: 0, y: -10 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.3 }}
+                  transition={{ duration: 0.4 }}
                 >
                   {title}
                 </motion.h1>
               )}
               {subtitle && (
                 <motion.p 
-                  className="text-muted-foreground mt-1"
+                  className="text-muted-foreground mt-2 text-lg"
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
-                  transition={{ duration: 0.3, delay: 0.1 }}
+                  transition={{ duration: 0.4, delay: 0.1 }}
                 >
                   {subtitle}
                 </motion.p>
@@ -69,9 +69,9 @@ const PageLayout: React.FC<PageLayoutProps> = ({
           
           {/* Page Content */}
           <motion.div
-            initial={{ opacity: 0, y: 10 }}
+            initial={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4 }}
+            transition={{ duration: 0.5, delay: 0.1 }}
           >
             {children}
           </motion.div>

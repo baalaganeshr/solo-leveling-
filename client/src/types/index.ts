@@ -36,7 +36,6 @@ export type Mentor = {
 // Task/Mission Type
 export type Task = {
   id: string;
-  mentorId?: string;
   title: string;
   description: string;
   xpReward: number;
@@ -64,6 +63,7 @@ export type User = {
   currentXp: number;
   responseMode: ResponseMode;
   targetXp: number;
+  mentorPersonality: PersonalityType;
 };
 
 // Mentor Message Type
@@ -101,7 +101,6 @@ export type ThemeType = 'dark' | 'light';
 // App Context Type
 export type AppContextType = {
   user: User | null;
-  mentors: Mentor[];
   tasks: Task[];
   completedTasks: Task[];
   rules: Rule[];
@@ -115,10 +114,9 @@ export type AppContextType = {
   updateUserName: (name: string) => void;
   updateRankSystem: (system: RankSystemType) => void;
   updateResponseMode: (mode: ResponseMode) => void;
-  addMentor: (mentor: Omit<Mentor, 'id' | 'createdAt'>) => void;
-  updateMentor: (mentor: Mentor) => void;
-  deleteMentor: (id: string) => void;
+  updateMentorPersonality: (personality: PersonalityType) => void;
   addTask: (task: Omit<Task, 'id' | 'isCompleted' | 'completedAt' | 'createdAt'>) => void;
+  deleteTask: (id: string) => void;
   completeTask: (id: string) => void;
   resetTasks: () => void;
   addRule: (rule: Omit<Rule, 'id' | 'createdAt'>) => void;

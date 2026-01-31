@@ -4,7 +4,6 @@ import { format } from 'date-fns';
 import {
   AppContextType,
   User,
-  Mentor,
   Task,
   Rule,
   MentorMessage,
@@ -13,15 +12,15 @@ import {
   RankSystemType,
   ResponseMode,
   ThemeType,
+  PersonalityType,
 } from '../types';
-import { getRankDetails, calculateXp } from '../lib/ranks';
-import { generateMentorMessage } from '../lib/mentorMessages';
-import { generateMissions } from '../lib/missions';
+import { getRankDetails, calculateXp } from '@/lib/ranks';
+import { generateMotivationalQuote, generateTaskCreationQuote, getMentorPersonalityInfo } from '@/lib/mentorMessages';
+import { toast } from '@/hooks/use-toast';
 
 // Create a default context
 const defaultContext: AppContextType = {
   user: null,
-  mentors: [],
   tasks: [],
   completedTasks: [],
   rules: [],
@@ -35,10 +34,9 @@ const defaultContext: AppContextType = {
   updateUserName: () => {},
   updateRankSystem: () => {},
   updateResponseMode: () => {},
-  addMentor: () => {},
-  updateMentor: () => {},
-  deleteMentor: () => {},
+  updateMentorPersonality: () => {},
   addTask: () => {},
+  deleteTask: () => {},
   completeTask: () => {},
   resetTasks: () => {},
   addRule: () => {},
@@ -56,14 +54,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   // Load data from localStorage on component mount
   const [user, setUser] = useState<User | null>(() => {
     const savedUser = localStorage.getItem('soloLeveling_user');
-    return savedUser
-      ? JSON.parse(savedUser)
-      : null;
-  });
-  
-  const [mentors, setMentors] = useState<Mentor[]>(() => {
-    const savedMentors = localStorage.getItem('soloLeveling_mentors');
-    return savedMentors ? JSON.parse(savedMentors) : [];
+    return savedUser ? JSON.parse(savedUser) : null;
   });
   
   const [tasks, setTasks] = useState<Task[]>(() => {
@@ -109,10 +100,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   }, [user]);
 
   useEffect(() => {
-    localStorage.setItem('soloLeveling_mentors', JSON.stringify(mentors));
-  }, [mentors]);
-
-  useEffect(() => {
     localStorage.setItem('soloLeveling_tasks', JSON.stringify(tasks));
   }, [tasks]);
 
@@ -154,7 +141,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   // Update rank system
   const updateRankSystem = (system: RankSystemType) => {
     if (user) {
-      // Reset rank and XP when changing systems
       const rankDetails = getRankDetails(system, 0, 0);
       setUser({
         ...user,
@@ -176,34 +162,17 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
   };
 
-  // Add a new mentor
-  const addMentor = (mentor: Omit<Mentor, 'id' | 'createdAt'>) => {
-    const newMentor: Mentor = {
-      ...mentor,
-      id: uuidv4(),
-      createdAt: new Date().toISOString(),
-    };
-    setMentors([...mentors, newMentor]);
-
-    // Generate a welcome message from the new mentor
-    addMentorMessage(newMentor.id, newMentor.name, newMentor.personalityType);
+  // Update mentor personality
+  const updateMentorPersonality = (personality: PersonalityType) => {
+    if (user) {
+      setUser({
+        ...user,
+        mentorPersonality: personality,
+      });
+    }
   };
 
-  // Update an existing mentor
-  const updateMentor = (updatedMentor: Mentor) => {
-    setMentors(
-      mentors.map((mentor) => 
-        mentor.id === updatedMentor.id ? updatedMentor : mentor
-      )
-    );
-  };
-
-  // Delete a mentor
-  const deleteMentor = (id: string) => {
-    setMentors(mentors.filter((mentor) => mentor.id !== id));
-  };
-
-  // Add a new task
+  // Add a new task - mentor gives motivation quote!
   const addTask = (task: Omit<Task, 'id' | 'isCompleted' | 'completedAt' | 'createdAt'>) => {
     const newTask: Task = {
       ...task,
@@ -212,6 +181,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       createdAt: new Date().toISOString(),
     };
     setTasks([...tasks, newTask]);
+    
+    // Generate a motivational quote from your mentor when you create a task
+    if (user) {
+      addMentorMessage(user.mentorPersonality, newTask.title);
+    }
+  };
+
+  // Delete a task
+  const deleteTask = (id: string) => {
+    setTasks(tasks.filter((task) => task.id !== id));
   };
 
   // Complete a task and gain XP
@@ -221,7 +200,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const taskToComplete = tasks.find((task) => task.id === id);
     
     if (taskToComplete) {
-      // Mark task as completed
       const now = new Date().toISOString();
       const completedTask = {
         ...taskToComplete,
@@ -234,18 +212,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       setCompletedTasks([completedTask, ...completedTasks]);
       
       // Add to logs
-      const mentor = taskToComplete.mentorId 
-        ? mentors.find((m) => m.id === taskToComplete.mentorId)
-        : undefined;
-        
+      const mentorInfo = getMentorPersonalityInfo(user.mentorPersonality);
       const newLog: LogEntry = {
         id: uuidv4(),
         taskId: taskToComplete.id,
         taskTitle: taskToComplete.title,
         xpGained: taskToComplete.xpReward,
         completedAt: now,
-        mentorId: mentor?.id,
-        mentorName: mentor?.name,
+        mentorName: mentorInfo.name,
       };
       setLogs([newLog, ...logs]);
       
@@ -289,13 +263,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         targetXp,
       });
       
-      // Generate mentor message
-      if (taskToComplete.mentorId) {
-        const mentor = mentors.find((m) => m.id === taskToComplete.mentorId);
-        if (mentor) {
-          addMentorMessage(mentor.id, mentor.name, mentor.personalityType);
-        }
-      }
+      // Generate mentor message on task complete
+      addMentorMessage(user.mentorPersonality);
       
       // Show level up modal if user has leveled up
       if (hasLeveledUp) {
@@ -307,23 +276,34 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   // Reset daily tasks
   const resetTasks = () => {
-    // Generate new missions based on available mentors
-    const newTasks = generateMissions(mentors);
-    setTasks(newTasks);
+    setTasks([]);
   };
 
-  // Add a mentor message
-  const addMentorMessage = (mentorId: string, mentorName: string, personalityType: string) => {
+  // Add a mentor message based on personality
+  const addMentorMessage = (personality: PersonalityType, taskTitle?: string) => {
+    const mentorInfo = getMentorPersonalityInfo(personality);
+    
+    // Generate different message based on context
+    const message = taskTitle 
+      ? generateTaskCreationQuote(personality, taskTitle)
+      : generateMotivationalQuote(personality);
+    
     const newMessage: MentorMessage = {
       id: uuidv4(),
-      mentorId,
-      mentorName,
-      mentorPersonality: personalityType as any,
-      message: generateMentorMessage(personalityType as any, user?.responseMode || 'mixed'),
+      mentorId: personality,
+      mentorName: mentorInfo.name,
+      mentorPersonality: personality,
+      message: message,
       isRead: false,
       createdAt: new Date().toISOString(),
     };
     setMentorMessages([newMessage, ...mentorMessages]);
+    
+    // Show toast notification with mentor's message
+    toast({
+      title: `${mentorInfo.icon} ${mentorInfo.name}`,
+      description: message,
+    });
   };
 
   // Add a new rule
@@ -355,12 +335,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setIsLevelUpModalOpen(false);
   };
 
-  // Toggle theme with enhanced functionality
+  // Toggle theme
   const toggleTheme = () => {
     const newTheme = theme === 'dark' ? 'light' : 'dark';
     setTheme(newTheme);
     
-    // Apply theme class to html element
     if (newTheme === 'light') {
       document.documentElement.classList.add('light');
       document.documentElement.classList.remove('dark');
@@ -369,16 +348,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       document.documentElement.classList.remove('light');
     }
     
-    // Add transition animation
     document.body.style.transition = 'var(--theme-transition)';
-    
-    // Console log for debugging
-    console.log(`Theme switched to: ${newTheme}`);
   };
 
   const contextValue: AppContextType = {
     user,
-    mentors,
     tasks,
     completedTasks,
     rules,
@@ -392,10 +366,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     updateUserName,
     updateRankSystem,
     updateResponseMode,
-    addMentor,
-    updateMentor,
-    deleteMentor,
+    updateMentorPersonality,
     addTask,
+    deleteTask,
     completeTask,
     resetTasks,
     addRule,
